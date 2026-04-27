@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plumbing Estimator</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f7f5;color:#111;min-height:100vh;padding:32px 16px}
+.shell{max-width:780px;margin:0 auto}
+.card{background:#fff;border:1.5px solid #d4e8d4;border-radius:12px;padding:24px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,0.05)}
+.card-title{font-size:11px;font-weight:700;color:#2e7d32;text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;padding-bottom:10px;border-bottom:1.5px solid #e8f5e9}
+.row{display:grid;gap:14px;margin-bottom:14px}
+.row-2{grid-template-columns:1fr 1fr}
+.row-3{grid-template-columns:1fr 1fr 1fr}
+.field{display:flex;flex-direction:column;gap:5px}
+label{font-size:12px;font-weight:600;color:#444}
+label .req{color:#c62828}
+input,select,textarea{background:#fff;border:1.5px solid #c8e6c9;border-radius:8px;color:#111;font-size:13px;font-family:inherit;padding:9px 12px;outline:none;transition:border-color .15s,box-shadow .15s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:#2e7d32;box-shadow:0 0 0 3px rgba(46,125,50,0.08)}
+input::placeholder,textarea::placeholder{color:#aaa}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%232e7d32' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;appearance:none;padding-right:30px}
+select option{background:#fff;color:#111}
+textarea{resize:vertical;min-height:72px}
+input[type=number]{-moz-appearance:textfield}
+.upload-zone{border:2px dashed #a5d6a7;border-radius:10px;padding:36px 24px;text-align:center;cursor:pointer;transition:all .2s;background:#f9fdf9;position:relative}
+.upload-zone:hover,.upload-zone.drag-over{border-color:#2e7d32;background:#f1f8f1}
+.upload-zone.has-file{border-color:#2e7d32;background:#f1f8f1;border-style:solid}
+.upload-icon{font-size:36px;margin-bottom:10px}
+.upload-title{font-size:15px;font-weight:600;color:#222;margin-bottom:4px}
+.upload-sub{font-size:12px;color:#777}
+.upload-types{font-size:11px;color:#999;margin-top:8px;letter-spacing:0.3px}
+.file-input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.file-info{margin-top:12px;padding:10px 14px;background:#f1f8f1;border-radius:8px;border:1.5px solid #a5d6a7;display:none;text-align:left}
+.file-info.show{display:block}
+.file-name{font-size:13px;font-weight:600;color:#2e7d32}
+.file-size{font-size:11px;color:#777;margin-top:2px}
+.file-type-badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:4px;background:#e8f5e9;color:#2e7d32;margin-left:8px;font-weight:600;border:1px solid #c8e6c9}
+.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.check-item{display:flex;align-items:center;gap:8px;padding:8px 11px;background:#f9fdf9;border:1.5px solid #c8e6c9;border-radius:7px;cursor:pointer;transition:border-color .15s,background .15s}
+.check-item:hover{border-color:#2e7d32;background:#f1f8f1}
+.check-item input[type=checkbox]{width:15px;height:15px;accent-color:#2e7d32;flex-shrink:0;cursor:pointer}
+.check-item span{font-size:12px;color:#333;font-weight:500}
+.submit-btn{width:100%;padding:14px;background:#2e7d32;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s,box-shadow .15s;margin-top:8px;font-family:inherit;letter-spacing:0.3px}
+.submit-btn:hover{background:#1b5e20;box-shadow:0 4px 14px rgba(46,125,50,0.25)}
+.submit-btn:disabled{background:#a5d6a7;cursor:not-allowed;box-shadow:none}
+.progress-wrap{display:none;margin-top:16px}
+.progress-wrap.show{display:block}
+.progress-bar{height:6px;background:#e8f5e9;border-radius:3px;overflow:hidden;margin-bottom:10px;border:1px solid #c8e6c9}
+.progress-fill{height:100%;background:linear-gradient(90deg,#2e7d32,#66bb6a);border-radius:3px;width:0%;transition:width .3s}
+.progress-msg{font-size:13px;color:#555;text-align:center}
+.success-box{display:none;background:#f1f8f1;border:1.5px solid #2e7d32;border-radius:10px;padding:20px;text-align:center;margin-top:16px}
+.success-box.show{display:block}
+.success-box h3{color:#2e7d32;margin-bottom:6px;font-size:16px}
+.success-box p{font-size:13px;color:#555}
+.error-box{display:none;background:#fff5f5;border:1.5px solid #ef9a9a;border-radius:8px;padding:14px;margin-top:12px;font-size:13px;color:#c62828}
+.error-box.show{display:block}
+.section-hint{font-size:11px;font-weight:600;color:#777;margin-bottom:8px;display:block}
+@media(max-width:600px){.row-2,.row-3{grid-template-columns:1fr}.check-grid{grid-template-columns:1fr}body{padding:16px 12px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<form id="estimator-form">
+
+<div class="card">
+  <div class="card-title">Project Information</div>
+  <div class="row row-2">
+    <div class="field"><label>Project Name <span class="req">*</span></label><input type="text" name="projectName" placeholder="e.g. Riverside Medical Center" required></div>
+    <div class="field"><label>Client Name <span class="req">*</span></label><input type="text" name="clientName" placeholder="e.g. Summit Construction Group" required></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>Project Address <span class="req">*</span></label><input type="text" name="address" placeholder="123 Main Street, Cheshire, CT 06410" required></div>
+  </div>
+  <div class="row row-3">
+    <div class="field">
+      <label>Project Type <span class="req">*</span></label>
+      <select name="projectType" required>
+        <option value="">Select type</option>
+        <option>Residential — Single Family</option>
+        <option>Residential — Multifamily</option>
+        <option>Light Commercial</option>
+        <option>Heavy Commercial</option>
+        <option>Industrial</option>
+        <option>Healthcare</option>
+        <option>Hospitality</option>
+        <option>Mixed Use</option>
+        <option>Municipal</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="field"><label>Number of Stories</label><input type="number" name="numberOfStories" placeholder="1" min="1"></div>
+    <div class="field"><label>Est. Square Footage</label><input type="number" name="squareFootage" placeholder="2500" min="0"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Blueprint File</div>
+  <div class="upload-zone" id="upload-zone">
+    <input type="file" class="file-input" id="blueprint-file" name="blueprintFile" accept=".pdf,.jpg,.jpeg,.png,.tiff,.tif,.dwg,.dxf" required>
+    <div class="upload-icon">📐</div>
+    <div class="upload-title">Drag and drop your blueprint here</div>
+    <div class="upload-sub">or click to browse files</div>
+    <div class="upload-types">PDF &nbsp;·&nbsp; JPG &nbsp;·&nbsp; PNG &nbsp;·&nbsp; TIFF &nbsp;·&nbsp; DWG &nbsp;·&nbsp; DXF</div>
+  </div>
+  <div class="file-info" id="file-info">
+    <div class="file-name" id="file-name"></div>
+    <div class="file-size" id="file-size"></div>
+  </div>
+  <div class="row row-2" style="margin-top:14px">
+    <div class="field"><label>Number of Pages</label><input type="number" name="pageCount" placeholder="4" min="1"></div>
+    <div class="field"><label>Blueprint Scale</label><input type="text" name="scale" placeholder="e.g. 1/4 inch = 1 foot"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Plumbing Scope</div>
+  <div class="row" style="margin-bottom:14px">
+    <div class="field">
+      <label>Primary Scope <span class="req">*</span></label>
+      <select name="scope" required>
+        <option value="">Select scope</option>
+        <option>Full Plumbing — All Systems</option>
+        <option>Domestic Water Only</option>
+        <option>Sanitary Waste and Vent Only</option>
+        <option>Sanitary and Domestic Water</option>
+        <option>Gas Piping Only</option>
+        <option>Domestic Water and Gas</option>
+        <option>Medical Gas Piping</option>
+        <option>Fire Suppression Wet Pipe</option>
+        <option>Storm Drainage Only</option>
+        <option>AI detects from plans</option>
+      </select>
+    </div>
+  </div>
+  <span class="section-hint">Systems present — check all that apply, or leave unchecked for AI to detect</span>
+  <div class="check-grid">
+    <label class="check-item"><input type="checkbox" name="systems" value="Domestic Cold Water"><span>Domestic Cold Water</span></label>
+    <label class="check-item"><input type="checkbox" name="systems" value="Domestic Hot Water"><span>Domestic Hot Water</span></label>
+    <label class="check-item"><input type="checkbox" name="systems" value="Sanitary Waste and Vent"><span>Sanitary Waste and Vent</span></label>
+    <label class="check-item"><input type="checkbox" name="systems" value="Storm Drainage"><span>Storm Drainage</span></label>
+    <label class="check-item"><input type="checkbox" name="systems" value="Natural Gas"><span>Natural Gas</span></label>
+    <label class="check-item"><input type="checkbox" name="systems" value="Medical Gas"><span>Medical Gas</span></label>
+    <label class="check-item"><input type="checkbox" name="systems" value="Fire Suppression"><span>Fire Suppression</span></label>
+    <label class="check-item"><input type="checkbox" name="systems" value="Hot Water Recirculation"><span>Hot Water Recirculation</span></label>
+  </div>
+  <div class="row row-2" style="margin-top:14px">
+    <div class="field">
+      <label>Pipe Material</label>
+      <select name="pipeMaterialChoice">
+        <option>Read from Blueprint Specs</option>
+        <option>Copper Type L Solder Joints</option>
+        <option>Copper Type L ProPress Fittings</option>
+        <option>Copper Type K Solder Joints</option>
+        <option>Copper DWV Solder Joints</option>
+        <option>Cast Iron No Hub Sanitary</option>
+        <option>PVC Schedule 40</option>
+        <option>PEX with Crimp Rings</option>
+        <option>CPVC with Solvent Cement</option>
+        <option>Black Iron Threaded Gas</option>
+        <option>CSST Corrugated Stainless Gas</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Existing Connection Handling</label>
+      <select name="existingConnections">
+        <option>Flag as Allowance — Cost Varies</option>
+        <option>Include Full Connection Labor and Materials</option>
+        <option>Exclude — Not Our Scope</option>
+      </select>
+    </div>
+  </div>
+  <div class="row row-2">
+    <div class="field">
+      <label>Gas Piping</label>
+      <select name="includeGas">
+        <option>Include Gas Piping in Estimate</option>
+        <option>Exclude Gas Piping</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Condensate Drains</label>
+      <select name="includeCondensate">
+        <option>Exclude — HVAC Contractor Scope</option>
+        <option>Include Condensate Drain Scope</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Crew and Labor</div>
+  <div class="row">
+    <div class="field"><label>Crew for This Job <span class="req">*</span></label><input type="text" name="crewForJob" placeholder="e.g. John Smith, Mike Jones" required></div>
+  </div>
+  <div class="row row-2">
+    <div class="field">
+      <label>Labor Standard <span class="req">*</span></label>
+      <select name="laborStandard" required>
+        <option>Internal Company Productivity Rates</option>
+        <option>MCAA Mechanical Contractors Association</option>
+        <option>PHCC Plumbing Heating Cooling Contractors</option>
+        <option>UA Local Rate Union</option>
+      </select>
+    </div>
+    <div class="field"><label>Labor Hours Override</label><input type="number" name="laborHoursOverride" placeholder="Leave blank — AI estimates" min="0"></div>
+  </div>
+  <div class="row row-2">
+    <div class="field"><label>Journeyman Hourly Rate <span class="req">*</span></label><input type="number" name="jmanRate" placeholder="65.00" min="0" step="0.50" required></div>
+    <div class="field"><label>Number of Journeymen <span class="req">*</span></label><input type="number" name="jmanCount" placeholder="1" min="1" required></div>
+  </div>
+  <div class="row row-2">
+    <div class="field"><label>Journeyman OT Rate</label><input type="number" name="jmanOTRate" placeholder="Auto — 1.5x" min="0" step="0.50"></div>
+    <div class="field"><label>Journeyman Burdened Rate</label><input type="number" name="jmanBurdened" placeholder="Auto — 1.35x" min="0" step="0.50"></div>
+  </div>
+  <div class="row row-2">
+    <div class="field"><label>Apprentice Hourly Rate</label><input type="number" name="appRate" placeholder="0 if none" min="0" step="0.50"></div>
+    <div class="field"><label>Number of Apprentices</label><input type="number" name="appCount" placeholder="0" min="0"></div>
+  </div>
+  <div class="row row-2">
+    <div class="field"><label>Apprentice OT Rate</label><input type="number" name="appOTRate" placeholder="Auto — 1.5x" min="0" step="0.50"></div>
+    <div class="field"><label>Apprentice Burdened Rate</label><input type="number" name="appBurdened" placeholder="Auto — 1.35x" min="0" step="0.50"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Pricing and Markup</div>
+  <div class="row row-3">
+    <div class="field"><label>Waste Factor %</label><input type="number" name="wastePct" placeholder="10" min="0" max="50"></div>
+    <div class="field"><label>Contingency %</label><input type="number" name="contingencyPct" placeholder="10" min="0" max="50"></div>
+    <div class="field"><label>Revision</label><input type="text" name="revision" placeholder="v1"></div>
+  </div>
+  <div class="row row-2">
+    <div class="field"><label>Materials Markup %</label><input type="number" name="materialMarkup" placeholder="20" min="0" max="100"></div>
+    <div class="field"><label>Labor Markup %</label><input type="number" name="laborMarkup" placeholder="15" min="0" max="100"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Report Delivery</div>
+  <div class="row row-2">
+    <div class="field"><label>Report Email <span class="req">*</span></label><input type="email" name="reportEmail" placeholder="estimator@yourcompany.com" required></div>
+    <div class="field"><label>Target Completion Date</label><input type="text" name="completionDate" placeholder="e.g. June 30 2025"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>Special Notes</label><textarea name="specialNotes" placeholder="Union labor, difficult access, seismic zone, existing conditions unknown, anything else relevant..."></textarea></div>
+  </div>
+</div>
+
+<button type="submit" class="submit-btn" id="submit-btn">Submit</button>
+
+<div class="progress-wrap" id="progress-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  <div class="progress-msg" id="progress-msg">Uploading blueprint and submitting...</div>
+</div>
+
+<div class="success-box" id="success-box">
+  <h3>✅ Submitted</h3>
+  <p>Your blueprint is being analyzed. The PDF estimate will arrive in your inbox within 5–8 minutes.</p>
+</div>
+
+<div class="error-box" id="error-box"></div>
+
+</form>
+</div>
+
+<script>
+const WEBHOOK_URL = 'YOUR_N8N_WEBHOOK_URL';
+const zone = document.getElementById('upload-zone');
+const fileInput = document.getElementById('blueprint-file');
+const fileInfo = document.getElementById('file-info');
+const fileName = document.getElementById('file-name');
+const fileSize = document.getElementById('file-size');
+
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+zone.addEventListener('drop', e => {
+  e.preventDefault();
+  zone.classList.remove('drag-over');
+  const files = e.dataTransfer.files;
+  if (files.length > 0) { fileInput.files = files; showFileInfo(files[0]); }
+});
+fileInput.addEventListener('change', e => { if (e.target.files.length > 0) showFileInfo(e.target.files[0]); });
+
+function showFileInfo(file) {
+  const ext = file.name.split('.').pop().toUpperCase();
+  const size = file.size > 1024*1024 ? (file.size/1024/1024).toFixed(1)+' MB' : (file.size/1024).toFixed(0)+' KB';
+  fileName.innerHTML = '📎 ' + file.name + '<span class="file-type-badge">' + ext + '</span>';
+  fileSize.textContent = size;
+  fileInfo.classList.add('show');
+  zone.classList.add('has-file');
+}
+
+document.getElementById('estimator-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = document.getElementById('submit-btn');
+  const progressWrap = document.getElementById('progress-wrap');
+  const progressFill = document.getElementById('progress-fill');
+  const progressMsg = document.getElementById('progress-msg');
+  const successBox = document.getElementById('success-box');
+  const errorBox = document.getElementById('error-box');
+
+  btn.disabled = true;
+  btn.textContent = 'Submitting...';
+  progressWrap.classList.add('show');
+  errorBox.classList.remove('show');
+
+  let pct = 0;
+  const pctInterval = setInterval(() => { pct = Math.min(pct+2,85); progressFill.style.width = pct+'%'; }, 100);
+
+  try {
+    const form = e.target;
+    const formData = new FormData(form);
+    const systems = [...form.querySelectorAll('input[name="systems"]:checked')].map(cb => cb.value);
+    formData.set('systemsPresent', systems.length > 0 ? systems.join(', ') : 'AI detects from plans');
+    formData.delete('systems');
+    progressMsg.textContent = 'Uploading blueprint...';
+    const response = await fetch(WEBHOOK_URL, { method: 'POST', body: formData });
+    clearInterval(pctInterval);
+    progressFill.style.width = '100%';
+    if (response.ok || response.status === 200) {
+      progressMsg.textContent = 'Submitted successfully!';
+      successBox.classList.add('show');
+      btn.textContent = 'Submitted ✓';
+    } else {
+      throw new Error('Server returned ' + response.status);
+    }
+  } catch(err) {
+    clearInterval(pctInterval);
+    progressFill.style.width = '0%';
+    progressWrap.classList.remove('show');
+    errorBox.textContent = 'Submission failed: ' + err.message + '. Please try again or contact support.';
+    errorBox.classList.add('show');
+    btn.disabled = false;
+    btn.textContent = 'Submit';
+  }
+});
+</script>
+</body>
+</html>
